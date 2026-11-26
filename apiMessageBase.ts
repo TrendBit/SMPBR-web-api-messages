@@ -1,5 +1,9 @@
 import { isArray, isBoolean, isNull, isNumber, isObject, isString, isValidDateTime } from "../../lib/web-components/other/utils";
+import { apiUploadProgress } from "../common-types/Utility";
 import { smbr_apiMessageConfig } from "./apiMessageConfig";
+import { sendFetchRequest, sendXMLHttpRequest } from "./rawRequestWrappers";
+
+export type onUploadProgressType = (progress: apiUploadProgress) => void
 
 interface  targetOptions {
     port: number,
@@ -11,6 +15,9 @@ interface  targetOptions {
     contentType: string;
 
     validStatusCodes: number[]
+    
+    onUploadProgress?: onUploadProgressType;
+    useXHRonly?: boolean
 }
 
 export interface apiTarget extends targetOptions{
@@ -105,26 +112,43 @@ export async function sendApiMessage(options: apiMessageOptions) {
     const contentType = options.contentType ?? target.contentType
     const data = options.data ?? target.data
     const timeout = options.timeout ?? target.timeout
+    const onUploadProgress = options.onUploadProgress ?? target.onUploadProgress
+    const useXHRonly = options.useXHRonly ?? target.useXHRonly
 
     const url_full = "http://" + hostname + ":" + port.toString() + url;
 
     let response : Response;
 
-    try {
-        response = await fetch(url_full, {
-            "credentials": "omit",
-            "headers": {
-                "Accept": "*/*",
-                "Accept-Language": "cs,sk;q=0.8,en-US;q=0.5,en;q=0.3",
-                "Content-Type": contentType
-            },
-            "body": data,
-            "method": method,
-            "mode": "cors",
-            signal: AbortSignal.timeout( timeout )
-        });
-    } catch(error){
-        throw new ApiConnectionError(options);
+    if (onUploadProgress !== undefined || useXHRonly) {
+        try {
+            response = await sendXMLHttpRequest(
+                options,
+                url_full,
+                method,
+                data,
+                timeout,
+                contentType,
+                onUploadProgress
+            );
+        } catch(error){
+            if (error instanceof ApiMessageError) {
+                throw error;
+            }
+            throw new ApiConnectionError(options);
+        }
+    } else {
+        try {
+            response = await sendFetchRequest(
+                options,
+                url_full,
+                method,
+                data,
+                timeout,
+                contentType
+            )
+        } catch(error){
+            throw new ApiConnectionError(options);
+        }
     }
 
     if (returnCodes.includes(response.status)) {
