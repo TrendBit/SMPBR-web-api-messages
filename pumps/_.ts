@@ -52,4 +52,23 @@ export namespace Pumps{
 
         await sendJsonApiMessage(opts);
     }
+
+    export type moveOptions = pumpsOptions & {
+        volume: number,
+        flowrate: number
+    }
+
+    export async function sendMove(options : moveOptions, target : apiTarget = reactorApiTarget) : Promise<void>{
+        let opts : apiMessageOptions= {
+            url: getPumpUrl(options.instance,options.pumpIndex,"move"),
+            method: "POST",
+            data: JSON.stringify({
+                volume: options.volume,
+                flowrate: options.flowrate
+            }),
+            target: target
+        }
+
+        await sendJsonApiMessage(opts);
+    }
 }
