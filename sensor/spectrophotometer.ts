@@ -37,4 +37,34 @@ export namespace Sensor_Spectrophotometer{
     
         return data
     }
+
+    export type channelInfoResult = {
+        channel: number,
+        peakWavelength: number,
+        halfIntensityPeakWidth: number
+    }
+
+    export async function sendChannelInfo(channel : number, target : apiTarget = reactorApiTarget) : Promise<channelInfoResult>{
+        if (!Number.isInteger(channel) || channel < 0 || channel > 255) {
+            throw Error("channel must be between 0 and 255")
+        }
+
+        let opts : apiMessageOptions = {
+            url: "/sensor/spectrophotometer/channel_info/" + channel.toString(),
+            target: target
+        }
+
+        let result = await sendJsonApiMessage(opts);
+        let data = result.jsonValue;
+
+        checkNumber(data,"channel",opts);
+        checkNumber(data,"peak_wavelength",opts);
+        checkNumber(data,"half_intensity_peak_width",opts);
+
+        return {
+            channel: data.channel,
+            peakWavelength: data.peak_wavelength,
+            halfIntensityPeakWidth: data.half_intensity_peak_width
+        }
+    }
 }
