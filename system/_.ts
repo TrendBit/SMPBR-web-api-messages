@@ -164,6 +164,32 @@ export namespace System{
     }
 
 
+    export type supplyTypeResult = {
+        vin : boolean,
+        poe : boolean,
+        poeHb : boolean
+    }
+
+    export async function sendSupplyType(target : apiTarget = reactorApiTarget) : Promise<supplyTypeResult>{
+        let opts : apiMessageOptions = {
+            url: "/core/supply/type",
+            target: target
+        }
+
+        let response = await sendJsonApiMessage(opts);
+        let data = response.jsonValue;
+
+        checkBoolean(data,"vin",opts);
+        checkBoolean(data,"poe",opts);
+        checkBoolean(data,"poe_hb",opts);
+
+        return {
+            vin: data.vin,
+            poe: data.poe,
+            poeHb: data.poe_hb
+        }
+    }
+
     export async function sendHostname(newHostname: string, target : apiTarget = reactorApiTarget): Promise<void>{
         let opts: apiMessageOptions = {
             url: "/core/hostname",
