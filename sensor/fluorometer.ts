@@ -162,6 +162,91 @@ export namespace Sensor_Fluorometer{
         }
     }
 
+    export type singleSampleOptions = {
+        detectorGain: detectorGainsType,
+        emitorIntensity: number
+    }
+
+    export type singleSampleResult = {
+        rawValue: number,
+        relativeValue: number,
+        absoluteValue: number
+    }
+
+    export async function sendSingleSample(options : singleSampleOptions, target : apiTarget = reactorApiTarget) : Promise<singleSampleResult>{
+        let opts: apiMessageOptions = {
+            url: "/sensor/fluorometer/single_sample",
+            method: "POST",
+            data: JSON.stringify({
+                detector_gain: options.detectorGain,
+                emitor_intensity: options.emitorIntensity
+            }),
+            target: target
+        }
+
+        let result = await sendJsonApiMessage(opts);
+        let data = result.jsonValue;
+
+        checkNumber(data,"raw_value",opts);
+        checkNumber(data,"relative_value",opts);
+        checkNumber(data,"absolute_value",opts);
+
+        return {
+            rawValue: data.raw_value,
+            relativeValue: data.relative_value,
+            absoluteValue: data.absolute_value
+        }
+    }
+
+    export type detectorInfoResult = {
+        peakWavelength: number,
+        sensitivity: number,
+        samplingRate: number
+    }
+
+    export async function sendDetectorInfo(target : apiTarget = reactorApiTarget) : Promise<detectorInfoResult>{
+        let opts: apiMessageOptions = {
+            url: "/sensor/fluorometer/detector/info",
+            target: target
+        }
+
+        let result = await sendJsonApiMessage(opts);
+        let data = result.jsonValue;
+
+        checkNumber(data,"peak_wavelength",opts);
+        checkNumber(data,"sensitivity",opts);
+        checkNumber(data,"sampling_rate",opts);
+
+        return {
+            peakWavelength: data.peak_wavelength,
+            sensitivity: data.sensitivity,
+            samplingRate: data.sampling_rate
+        }
+    }
+
+    export type emitorInfoResult = {
+        peakWavelength: number,
+        powerOutput: number
+    }
+
+    export async function sendEmitorInfo(target : apiTarget = reactorApiTarget) : Promise<emitorInfoResult>{
+        let opts: apiMessageOptions = {
+            url: "/sensor/fluorometer/emitor/info",
+            target: target
+        }
+
+        let result = await sendJsonApiMessage(opts);
+        let data = result.jsonValue;
+
+        checkNumber(data,"peak_wavelength",opts);
+        checkNumber(data,"power_output",opts);
+
+        return {
+            peakWavelength: data.peak_wavelength,
+            powerOutput: data.power_output
+        }
+    }
+
     export async function sendCalibrate(target : apiTarget = reactorApiTarget) : Promise<void> {
         let opts: apiMessageOptions = {
             url: "/sensor/fluorometer/calibrate",
