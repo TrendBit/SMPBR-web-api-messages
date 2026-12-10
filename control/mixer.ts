@@ -24,4 +24,23 @@ export namespace Control_Mixer{
             minRPM : data.min_rpm
         };
     }
+
+    export type stirOptions = {
+        rpm: number,
+        time: number
+    }
+
+    export async function sendStir(options : stirOptions, target : apiTarget = reactorApiTarget) : Promise<void>{
+        let opts : apiMessageOptions = {
+            url: "/control/mixer/stir",
+            method: "POST",
+            data: JSON.stringify({
+                rpm: options.rpm,
+                time: options.time
+            }),
+            target: target
+        }
+
+        await sendJsonApiMessage(opts);
+    }
 }
