@@ -1,4 +1,6 @@
-import { apiTarget, checkArray, checkBoolean, checkNull, checkNumber, checkString, checkTimestamp, sendJsonApiMessage, sendTextApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { isNumber, isObject } from "../../../lib/web-components/other/utils";
+import { ReactorStatuses } from "../../../src/other/types";
+import { ApiUnparsableBody, apiTarget, checkArray, checkBoolean, checkNull, checkNumber, checkString, checkStringEnum, checkTimestamp, sendJsonApiMessage, sendTextApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { reactorApiTarget } from "../apiMessageConfig";
 
 export namespace Scheduler {
@@ -70,16 +72,45 @@ export namespace Scheduler {
         await sendTextApiMessage(opts);
     }
 
-    export type ShedulerState = "Running" | "Paused" | "Stopped" | "NeverStarted"
-    
+    export const SchedulerStates = [ "NoScript", "Ready", "Queued", "Running", "Stopping", "Finished", "Stopped", "Failed"] as const;
+    export type SchedulerState = typeof SchedulerStates[number];
+
+    const schedulerStatuses : readonly SchedulerState[] = [
+        "NoScript", "Ready", "Queued", "Running", "Stopping", "Finished", "Stopped", "Failed"
+    ]
+
+    export type statusResult = {
+        recipeName: string,
+        status: SchedulerState
+    }
+
+    export async function sendSchedulerStatus(target : apiTarget = reactorApiTarget) : Promise<statusResult>{
+        let opts : apiMessageOptions = {
+            url: "/scheduler/status",
+            target: target
+        }
+
+        let result = await sendJsonApiMessage(opts);
+        let data = result.jsonValue;
+
+        checkString(data,"name",opts);
+        checkStringEnum(data,"status",schedulerStatuses,opts);
+
+        return {
+            recipeName: data.name,
+            status: data.status as SchedulerState
+        }
+    }
+
     export type runtimeInfoResult = {
         processId: number,
         name: string,
         finalMessage: string,
         stack: number[],
-        output: {timeStamp: string, output: string}[],
-        state: ShedulerState
-        startedAt: Date | undefined
+        output: string[],
+        state: SchedulerState,
+        startedAt: Date | undefined,
+        variables: Record<string, number>
     }
 
     export async function sendRuntimeInfo(target : apiTarget = reactorApiTarget) : Promise<runtimeInfoResult>{
@@ -90,7 +121,7 @@ export namespace Scheduler {
 
         let result = await sendJsonApiMessage(opts);
         let data = result.jsonValue;
-        let outputParsed : {timeStamp: string, output: string}[] = [];
+        let output : string[] = [];
 
         checkNumber(data,"processId",opts);
         checkString(data,"name",opts);
@@ -101,20 +132,22 @@ export namespace Scheduler {
         },opts);
         checkArray(data,"output",(el)=>{
             checkString({data:el},"data",opts);
-
-            let split = (el as string).split(" ");
-            if(split.length > 2){
-                outputParsed.push({
-                    timeStamp: split.slice(0,2).join(" "),
-                    output: split.slice(2).join(" ")
-                })
-            }else{
-                return false
-            }
+            output.push(el as string);
             return true;
         },opts);
-        checkBoolean(data,"started",opts);
-        checkBoolean(data,"stopped",opts);
+
+        let variables : Record<string, number> = {};
+        if (data["variables"] !== undefined) {
+            if (!isObject(data.variables)) {
+                throw new ApiUnparsableBody(opts,"response should contain an object: variables");
+            }
+            for (let key of Object.keys(data.variables)) {
+                if (!isNumber(data.variables[key])) {
+                    throw new ApiUnparsableBody(opts,`response should contain a number: variables.${key}`);
+                }
+                variables[key] = data.variables[key];
+            }
+        }
         
         let startedAtGiven = true;
         if (data["startedAt"] !== undefined) {
@@ -128,25 +161,37 @@ export namespace Scheduler {
             startedAtGiven = false;
         }
 
-        let state : "Running" | "Paused" | "Stopped" | "NeverStarted"  = "NeverStarted"
-        if(data.started && !data.stopped){
-            state = "Running"
+        let state: SchedulerState = "Failed"
+        
+        try {
+            checkStringEnum(data, "state", SchedulerStates, opts);
+            state = data.state
+        } catch (e) {
+            checkBoolean(data,"started",opts);
+            checkBoolean(data, "stopped", opts);
+
+            if(data.started && !data.stopped){
+                state = "Running"
+            }
+            if(!data.started && data.stopped){
+                state = "Stopped"
+            }
+            if(data.started && data.stopped){
+                state = "Finished"
+            }
         }
-        if(!data.started && data.stopped){
-            state = "Stopped"
-        }
-        if(data.started && data.stopped){
-            state = "Paused"
-        }
+        
+        
 
         return {
             processId: data.processId,
             name: data.name,
             finalMessage: data.finalMessage,
             stack: data.stack,
-            output: outputParsed,
+            output: output,
             state: state,
-            startedAt: startedAtGiven?(new Date(data.startedAt)):(undefined) 
+            startedAt: startedAtGiven?(new Date(data.startedAt)):(undefined),
+            variables: variables
         }
     }
 }
