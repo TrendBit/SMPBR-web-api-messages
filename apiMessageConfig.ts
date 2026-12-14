@@ -13,21 +13,25 @@ export const smbr_apiMessageConfig : smbr_apiMessageConfig_type= {
 export var reactorApiTarget : apiTarget = {
     name: "Reactor-api",
     port: 8089,
+    protocol: "http",
     hostname: window.location.hostname,
     data: undefined,
     method: "GET",
     timeout: 10000,
     contentType: "application/json",
-    validStatusCodes: [200]
+    validStatusCodes: [200],
+    headers: {}
 }
 
 export var webControlApiTarget : apiTarget = {
     name: "web-control-api",
     port: 80,
+    protocol: "http",
     hostname: window.location.hostname,
     data: undefined,
     method: "GET",
     timeout: 2000,
     contentType: "application/json",
-    validStatusCodes: [200]
+    validStatusCodes: [200],
+    headers: {}
 }
