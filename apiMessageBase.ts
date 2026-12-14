@@ -1,12 +1,14 @@
 import { isArray, isBoolean, isNull, isNumber, isObject, isString, isValidDateTime } from "../../lib/web-components/other/utils";
 import { apiUploadProgress } from "../common-types/Utility";
-import { smbr_apiMessageConfig } from "./apiMessageConfig";
 import { sendFetchRequest, sendXMLHttpRequest } from "./rawRequestWrappers";
 
 export type onUploadProgressType = (progress: apiUploadProgress) => void
 
+type apiProtocol = "http" | "https"
+
 interface  targetOptions {
-    port: number,
+    port: number | undefined,
+    protocol?: apiProtocol,
     hostname: string,
     data: BodyInit | undefined;
     method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -15,9 +17,41 @@ interface  targetOptions {
     contentType: string;
 
     validStatusCodes: number[]
+    headers?: Record<string, string>
     
     onUploadProgress?: onUploadProgressType;
     useXHRonly?: boolean
+}
+
+function detectProtocol(): apiProtocol {
+    if (typeof window !== "undefined" && window.location.protocol === "https:") {
+        return "https"
+    }
+    return "http"
+}
+
+function getApiMessageProtocol(options: apiMessageOptions): apiProtocol {
+    return options.protocol ?? options.target.protocol ?? detectProtocol()
+}
+
+function getApiMessageUrl(options: apiMessageOptions): string {
+    const target = options.target;
+    const url = options.url;
+    const port = options.port ?? target.port;
+    const protocol = getApiMessageProtocol(options);
+    const hostname = options.hostname ?? target.hostname;
+
+    return protocol + "://" +
+        hostname +
+        ( (port !== undefined) ?
+            (":" + port.toString())
+            : ""
+        ) +
+        url;
+}
+
+function getApiMessageHeaders(options: apiMessageOptions): Record<string, string> {
+    return { ...(options.target.headers), ...(options.headers ?? {}) }
 }
 
 export interface apiTarget extends targetOptions{
@@ -37,17 +71,8 @@ export interface apiMessageOptions extends Partial<targetOptions>{
 export class ApiMessageError extends Error {
     constructor(options: apiMessageOptions, message: string) {
         const target = options.target;
-        const url = options.url;
-        const port = options.port ?? target.port;
-        const hostname = options.hostname ?? target.hostname;
         const method = options.method ?? target.method;
-        
-        const fullUrl =
-            "http://" +
-            hostname +
-            ":" +
-            port.toString() +
-            url;
+        const fullUrl = getApiMessageUrl(options);
         
         super(`(${target.name})-> ${fullUrl} [${method}]: ${message}`);
         this.stack = "";
@@ -104,9 +129,6 @@ export async function sendApiMessage(options: apiMessageOptions) {
     }
     
     const target = options.target;
-    const url = options.url
-    const port = options.port ?? target.port
-    const hostname = options.hostname ?? target.hostname
     const method = options.method ?? target.method
     const returnCodes = options.validStatusCodes ?? target.validStatusCodes
     const contentType = options.contentType ?? target.contentType
@@ -115,7 +137,8 @@ export async function sendApiMessage(options: apiMessageOptions) {
     const onUploadProgress = options.onUploadProgress ?? target.onUploadProgress
     const useXHRonly = options.useXHRonly ?? target.useXHRonly
 
-    const url_full = "http://" + hostname + ":" + port.toString() + url;
+    const url_full = getApiMessageUrl(options);
+    const headers = getApiMessageHeaders(options)
 
     let response : Response;
 
@@ -128,6 +151,7 @@ export async function sendApiMessage(options: apiMessageOptions) {
                 data,
                 timeout,
                 contentType,
+                headers,
                 onUploadProgress
             );
         } catch(error){
@@ -144,7 +168,8 @@ export async function sendApiMessage(options: apiMessageOptions) {
                 method,
                 data,
                 timeout,
-                contentType
+                contentType,
+                headers
             )
         } catch(error){
             throw new ApiConnectionError(options);
