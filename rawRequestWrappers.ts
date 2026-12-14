@@ -8,6 +8,7 @@ export function sendXMLHttpRequest(
     data: BodyInit | undefined,
     timeout: number,
     contentType: string,
+    headers: Record<string, string>,
     onProgress?: onUploadProgressType
 ): Promise<Response> {
     return new Promise((resolve, reject) => {
@@ -18,6 +19,9 @@ export function sendXMLHttpRequest(
         xhr.setRequestHeader("Accept", "*/*");
         xhr.setRequestHeader("Accept-Language", "cs,sk;q=0.8,en-US;q=0.5,en;q=0.3");
         xhr.setRequestHeader("Content-Type", contentType);
+        for (const [headerName, headerValue] of Object.entries(headers)) {
+            xhr.setRequestHeader(headerName, headerValue);
+        }
 
         const timeStarted = Date.now()
         const relativeTimeStarted = performance.now()
@@ -126,13 +130,15 @@ export function sendFetchRequest(
     data: BodyInit | undefined,
     timeout: number,
     contentType: string,
+    headers: Record<string, string>,
 ): Promise<Response> {
     return fetch(url, {
         "credentials": "omit",
         "headers": {
             "Accept": "*/*",
             "Accept-Language": "cs,sk;q=0.8,en-US;q=0.5,en;q=0.3",
-            "Content-Type": contentType
+            "Content-Type": contentType,
+            ...headers
         },
         "body": data,
         "method": method,
