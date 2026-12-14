@@ -30,6 +30,14 @@ function detectProtocol(): apiProtocol {
     return "http"
 }
 
+function detectPort(): number | undefined {
+    if (typeof window === "undefined" || window.location.port === "") {
+        return undefined
+    }
+    const port = Number(window.location.port)
+    return Number.isNaN(port) ? undefined : port
+}
+
 function getApiMessageProtocol(options: apiMessageOptions): apiProtocol {
     return options.protocol ?? options.target.protocol ?? detectProtocol()
 }
@@ -37,7 +45,7 @@ function getApiMessageProtocol(options: apiMessageOptions): apiProtocol {
 function getApiMessageUrl(options: apiMessageOptions): string {
     const target = options.target;
     const url = options.url;
-    const port = options.port ?? target.port;
+    const port = options.port ?? target.port ?? detectPort();
     const protocol = getApiMessageProtocol(options);
     const hostname = options.hostname ?? target.hostname;
 
