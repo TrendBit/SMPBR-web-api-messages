@@ -159,9 +159,21 @@ export async function sendApiMessage(options: apiMessageOptions) {
     }else{
         let responseMessage : string | undefined = undefined;
         try {
-            const potentialMessage = (await response.json())["message"];
-            if(isString(potentialMessage)){
-                responseMessage = potentialMessage;
+            const body = await response.json();
+            const detail = body?.["detail"];
+            if (isString(detail)) {
+                responseMessage = detail;
+            } else if (isArray(detail) && detail.length > 0) {
+                const detailMessage = detail[0]?.["msg"];
+                if (isString(detailMessage)) {
+                    responseMessage = detailMessage;
+                }
+            }
+            if (responseMessage === undefined) {
+                const potentialMessage = body?.["message"];
+                if (isString(potentialMessage)) {
+                    responseMessage = potentialMessage;
+                }
             }
         } catch (error) {
 
