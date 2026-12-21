@@ -14,7 +14,7 @@ export namespace Services{
         subState : string,
         enabled : boolean,
         mainPid : number,
-        since : Date,
+        since : Date | undefined,
         stateType: stateTypes
     }
 
@@ -69,7 +69,44 @@ export namespace Services{
         let parsedData : serviceStatus[] = [];
 
         checkArray(data,"services",(el)=>{
-            parsedData.push(parseServiceStatus(el,opts));
+            checkString(el,"name",opts);
+            checkString(el,"load_state",opts);
+            checkString(el,"active_state",opts);
+            checkString(el,"sub_state",opts);
+            checkBoolean(el,"enabled",opts);
+            checkNumber(el, "main_pid", opts);
+            let hasTimestamp;
+            try {
+                checkTimestamp(el, "since", opts);
+                hasTimestamp=true
+            } catch (e) {
+                hasTimestamp=false
+            }
+
+            let stateType : stateTypes
+            switch(el.active_state){
+                case "active":
+                    stateType = "ok"
+                    break
+                case "not installed":
+                case "failed":
+                case "inactive":
+                    stateType = "critical-problem"
+                    break
+                default:
+                    stateType = "problem"
+            }
+
+            parsedData.push({
+                name: el.name,
+                loadState: el.load_state,
+                activeState: el.active_state,
+                subState: el.sub_state,
+                enabled: el.enabled,
+                mainPid: el.main_pid,
+                since: (hasTimestamp)?new Date(el.since):undefined,
+                stateType: stateType
+            })
             return true;
         },opts);
 
