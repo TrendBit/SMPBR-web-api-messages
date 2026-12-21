@@ -1,5 +1,5 @@
 import { isArray, isBoolean, isNull, isNumber, isObject, isString, isValidDateTime } from "../../lib/web-components/other/utils";
-import { apiUploadProgress } from "../common-types/Utility";
+import { type apiUploadProgress } from "../common-types/Utility";
 import { sendFetchRequest, sendXMLHttpRequest } from "./rawRequestWrappers";
 
 export type onUploadProgressType = (progress: apiUploadProgress) => void

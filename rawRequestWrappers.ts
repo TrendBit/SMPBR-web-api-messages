@@ -1,5 +1,5 @@
-import { apiUploadProgress } from "../common-types/Utility";
-import { ApiConnectionError, apiMessageOptions, onUploadProgressType } from "./apiMessageBase";
+import { type apiUploadProgress } from "../common-types/Utility";
+import { ApiConnectionError, type apiMessageOptions, type onUploadProgressType } from "./apiMessageBase";
 
 export function sendXMLHttpRequest(
     options: apiMessageOptions,

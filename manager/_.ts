@@ -1,4 +1,4 @@
-import { apiTarget, checkBoolean, checkString, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { type apiTarget, checkBoolean, checkString, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { reactorApiTarget } from "../apiMessageConfig";
 
 export namespace Manager{
