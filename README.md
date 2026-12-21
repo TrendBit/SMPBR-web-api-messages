@@ -53,7 +53,7 @@ URLs include an instance index resolved via the module list; `pumpIndex` is opti
 | POST | `/scheduler/start` | Start execution; returns `processId` |
 | POST | `/scheduler/stop` | Stop execution |
 | GET | `/scheduler/status` | Selected script name and status (`NoScript`/`Ready`/`Queued`/`Running`/`Stopping`/`Finished`/`Stopped`/`Failed`); `NoScript` has an empty name |
-| GET | `/scheduler/runtime` | Runtime info: plain string `output`, script `variables`, and derived `state` (`Running`/`Paused`/`Stopped`/`NeverStarted`) |
+| GET | `/scheduler/runtime` | Runtime info: `output` lines parsed into `{ timeStamp, output }` objects, script `variables`, and full scheduler `state` (`NoScript`/`Ready`/`Queued`/`Running`/`Stopping`/`Finished`/`Stopped`/`Failed`) |
 
 ### System
 | Method | Endpoint | Description |

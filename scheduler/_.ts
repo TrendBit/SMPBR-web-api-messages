@@ -106,7 +106,7 @@ export namespace Scheduler {
         name: string,
         finalMessage: string,
         stack: number[],
-        output: string[],
+        output: { timeStamp: string, output: string }[],
         state: SchedulerState,
         startedAt: Date | undefined,
         variables: Record<string, number>
@@ -120,7 +120,7 @@ export namespace Scheduler {
 
         let result = await sendJsonApiMessage(opts);
         let data = result.jsonValue;
-        let output : string[] = [];
+        let output : { timeStamp: string, output: string }[] = [];
 
         checkNumber(data,"processId",opts);
         checkString(data,"name",opts);
@@ -131,7 +131,16 @@ export namespace Scheduler {
         },opts);
         checkArray(data,"output",(el)=>{
             checkString({data:el},"data",opts);
-            output.push(el as string);
+
+            let split = (el as string).split(" ");
+            if(split.length > 2){
+                output.push({
+                    timeStamp: split.slice(0,2).join(" "),
+                    output: split.slice(2).join(" ")
+                })
+            }else{
+                return false
+            }
             return true;
         },opts);
 
@@ -163,12 +172,14 @@ export namespace Scheduler {
         let state: SchedulerState = "Failed"
         
         try {
-            checkStringEnum(data, "state", SchedulerStates, opts);
-            state = data.state
+            checkStringEnum(data, "status", SchedulerStates, opts);
+            state = data.status
         } catch (e) {
             checkBoolean(data,"started",opts);
             checkBoolean(data, "stopped", opts);
 
+            console.debug("falling back to old runtime info format")
+            
             if(data.started && !data.stopped){
                 state = "Running"
             }
