@@ -1,4 +1,4 @@
-import { apiTarget } from "../apiMessageBase"
+import { type apiTarget } from "../apiMessageBase"
 import { reactorApiTarget } from "../apiMessageConfig"
 import { sendApiMessageDeleteFile, sendApiMessageGetFileContent, sendApiMessageGetFileList, sendApiMessageSetFileContent, type apiMessageDeleteFile, type apiMessageGetFileContent, type apiMessageGetFileList, type apiMessageSetFileContent } from "../apiMessageFileOperations"
 

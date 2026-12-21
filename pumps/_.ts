@@ -1,5 +1,5 @@
 import { instanceToIndex, type moduleInstancesType } from "../../common-types/Module";
-import { apiTarget, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { type apiTarget, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { reactorApiTarget } from "../apiMessageConfig";
 
 export namespace Pumps{

@@ -1,5 +1,5 @@
 import { moduleInstances, moduleTypes, type Module, type moduleInstancesType, type moduleTypesType } from "../../common-types/Module";
-import { apiTarget, checkArray, checkBoolean, checkNumber, checkString, checkStringEnum, checkTimestamp, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { type apiTarget, checkArray, checkBoolean, checkNumber, checkString, checkStringEnum, checkTimestamp, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { reactorApiTarget, smbr_apiMessageConfig } from "../apiMessageConfig";
 
 export namespace System{

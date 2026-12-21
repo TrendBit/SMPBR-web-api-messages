@@ -1,4 +1,4 @@
-import { apiTarget, checkNull, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase";
+import { type apiTarget, checkNull, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase";
 import { reactorApiTarget } from "../apiMessageConfig";
 
 export namespace Sensor_Heater{

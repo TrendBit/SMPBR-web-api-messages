@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { apiTarget, checkNumber, checkTimestamp, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase";
+import { type apiTarget, checkNumber, checkTimestamp, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase";
 import { webControlApiTarget } from "../apiMessageConfig";
 
 export namespace Time{

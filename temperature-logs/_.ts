@@ -1,4 +1,4 @@
-import { apiTarget, checkArray, checkNumber, checkString, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { type apiTarget, checkArray, checkNumber, checkString, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { isNull, isNumber } from "../../../lib/web-components/other/utils"
 import { webControlApiTarget } from "../apiMessageConfig"
 

@@ -1,5 +1,5 @@
 import { isArray, isNumber } from "../../../lib/web-components/other/utils"
-import { apiTarget, ApiUnparsableBody, checkArray, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
+import { type apiTarget, ApiUnparsableBody, checkArray, checkNumber, sendJsonApiMessage, type apiMessageOptions } from "../apiMessageBase"
 import { reactorApiTarget } from "../apiMessageConfig"
 
 export namespace Sensor_Spectrophotometer{
